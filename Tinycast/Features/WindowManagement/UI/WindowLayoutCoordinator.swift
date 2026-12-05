@@ -55,9 +55,11 @@ final class WindowLayoutCoordinator {
         // Never restoreFocus: an opened app activates itself, and handing focus back races that.
         if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }
         let gap = CGFloat(settings.windowGap)
+        let stripWidth = settings.windowReservedStageStripWidth
         run?.cancel()
         run = Task { [weak self] in
-            let outcome = await WindowLayoutRunner.run(layout, gap: gap)
+            let outcome = await WindowLayoutRunner.run(
+                layout, gap: gap, stageStripWidth: stripWidth)
             await self?.report(outcome, for: layout)
         }
     }
@@ -115,7 +117,8 @@ final class WindowLayoutCoordinator {
 
     /// Capture never saves silently: the draft lands in the editor so it can be seen and named.
     func captureWindowLayout() {
-        let (entries, frontmostEntryID) = WindowLayoutRunner.captureCurrentWindows()
+        let (entries, frontmostEntryID) = WindowLayoutRunner.captureCurrentWindows(
+            stageStripWidth: settings.windowReservedStageStripWidth)
         guard !entries.isEmpty else {
             core.showMessage(String(localized: "No windows to capture"), tone: .neutral)
             return

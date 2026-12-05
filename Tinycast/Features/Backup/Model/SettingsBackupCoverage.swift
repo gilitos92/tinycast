@@ -50,6 +50,8 @@ enum SettingsBackupCoverage {
         "windowCycle": .windowCycle,
         "windowWrapsDisplays": .windowWrapsDisplays,
         "windowKeepsProportions": .windowKeepsProportions,
+        "windowRespectsStageManager": .windowRespectsStageManager,
+        "windowStageStripWidth": .windowStageStripWidth,
         "windowLayoutsShowInLauncher": .windowLayoutsShowInLauncher,
         "windowRoomsShowInLauncher": .windowRoomsShowInLauncher,
         "quicklinksEnabled": .quicklinksEnabled,

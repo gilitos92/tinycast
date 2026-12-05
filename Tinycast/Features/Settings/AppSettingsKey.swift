@@ -57,6 +57,8 @@ enum AppSettingsKey: String, CaseIterable {
     case windowCycle = "windowManagementCycleMode"
     case windowWrapsDisplays = "windowManagementWrapDisplays"
     case windowKeepsProportions = "windowManagementKeepProportions"
+    case windowRespectsStageManager = "windowManagementRespectStageManager"
+    case windowStageStripWidth = "windowManagementStageStripWidth"
     case windowLayoutsShowInLauncher = "windowLayoutsShowInLauncher"
     case windowRoomsShowInLauncher = "windowRoomsShowInLauncher"
     case quicklinksEnabled = "quicklinksEnabled"

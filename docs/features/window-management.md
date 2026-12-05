@@ -45,6 +45,8 @@ entries and a still-registered shortcut moves nothing.
 | `Service/WindowMover.swift`          | AppKit + ApplicationServices | `@MainActor`. Command policy: cycle, restore, fullscreen            |
 | `Service/SpaceSwitcher.swift`        | CoreGraphics                 | `@MainActor`. Every `CGEvent` call and the payload splice           |
 | `Service/WindowTarget.swift`         | AppKit                       | `@MainActor`. Which window a command acts on                        |
+| `Model/StageStripPolicy.swift`       | Foundation + CoreGraphics    | **Pure.** Which side and which displays show Stage Manager's strip  |
+| `Service/StageManagerAccess.swift`   | AppKit                       | `@MainActor`. Stage Manager's preferences and windows, read live    |
 | `Model/CustomWindowSize.swift`       | Foundation + CoreGraphics    | **Pure.** A custom size, its units and the frame it resolves to     |
 | `Model/CustomWindowSizeStore.swift`  | Foundation                   | The custom-size library, as JSON in `UserDefaults`                  |
 | `UI/WindowCommandCoordinator.swift`  | AppKit                       | The one funnel from a palette row or a global hotkey                |
@@ -129,6 +131,32 @@ An oversized or off-screen window is always clamped back onto the display; `clam
 edge rather than shoving the window off the far side. Maximize Height and Maximize Width keep the
 untouched axis's position but clamp it, so a window sitting off the display doesn't come back
 full-height and still off-screen.
+
+## Stage Manager
+
+**Respect Stage Manager** (on by default, a fork-only setting) keeps Stage Manager's strip of recent
+apps free, the way Rectangle's `stageSize` and Loop's "Respect Stage Manager" do. It changes nothing
+while Stage Manager is off, so it is safe to leave on.
+
+- **One choke point.** `AXScreens.converted` passes every display through
+  `StageManagerAccess.reservingStrip`, which takes the strip off `Screen.visibleFrame` on each display
+  that shows it. Commands, custom sizes, layouts (run and capture) and Rooms all read their screens
+  there, so each one leaves the strip free without knowing about it. The layout editor's preview
+  passes a width of 0: a stored layout is the same whether or not the strip is up.
+- **When the strip counts.** Stage Manager is on (`com.apple.WindowManager` `GloballyEnabled`), it is
+  not set to hide recent apps (`AutoHide`), and the display holds at least two of the WindowManager
+  process's own windows. One app in the strip is a thumbnail plus its icon; a lone window is a window
+  being dragged, so it does not count. When a window covers the strip, Stage Manager slides it off
+  the edge but keeps its windows listed, so a second Maximize still leaves room. The window list is
+  `CGWindowListCopyWindowInfo` without titles, so it needs no Screen Recording grant.
+- **Which side.** The strip sits on the side the Dock leaves free: the right when the Dock is on the
+  left, otherwise the left, or the right for a right-to-left system language (the system's, not
+  Tinycast's own language setting).
+- **How wide.** `windowStageStripWidth`, 190 points by default (Rectangle's default), from 100 to 400
+  in steps of 10. A display never loses more than half its width to it.
+- **Center centres on the whole display**, then moves just far enough to clear the strip. A window
+  that fits stays truly centred, as Rectangle's Center does, but it never covers the strip. Every
+  other command, Maximize included, fills only the area beside the strip.
 
 ## Custom sizes
 
@@ -249,7 +277,8 @@ for keystrokes: same shape, same `Service/` position, one idea applied twice.
 
 ## Applying a placement
 
-`WindowMover.perform(_:target:gap:cycle:wrapsDisplays:keepsProportions:)` is the only entry point.
+`WindowMover.perform(_:target:gap:stageStripWidth:cycle:wrapsDisplays:keepsProportions:)` is the only
+entry point.
 `target` is **explicit** because the palette is frontmost when a command dispatches from it —
 `WindowCommandCoordinator` passes a `WindowTarget`, which is either an external app or one of our
 own windows (see [Choosing a target](#choosing-a-target)), and restores focus to it rather than
@@ -412,8 +441,9 @@ and every shortcut stays editable afterwards.
 - **`AppIndex.setCustomWindowSizes(_:)`** publishes the custom-size slice immediately after the
   window commands, inside the same section. Custom sizes and their bindings ride in settings backups.
 - **Settings** — `windowManagementEnabled` (off), `windowManagementShowInLauncher` (on), `windowGap`
-  (0), `windowCycle` (`.off`), `windowWrapsDisplays` (on) and `windowKeepsProportions` (on). All six
-  ride in settings backups: unlike `snippetsEnabled` they grant no permission class of their own.
+  (0), `windowCycle` (`.off`), `windowWrapsDisplays` (on), `windowKeepsProportions` (on),
+  `windowRespectsStageManager` (on) and `windowStageStripWidth` (190). All eight ride in settings
+  backups: unlike `snippetsEnabled` they grant no permission class of their own.
 - **Per-command visibility** reuses `VisibilityStore` as-is; clearing a recorded shortcut is how a
   hotkey is disabled, so there is no separate per-command enabled flag. Each command and custom-size
   row carries an alias field, dimmed while its entry is hidden from the launcher. Window commands
@@ -422,10 +452,11 @@ and every shortcut stays editable afterwards.
 
 ## Testing
 
-`Tests/window-command-test.swift` (545 assertions) covers the catalog, the AX-space convention lock,
+`Tests/window-command-test.swift` (582 assertions) covers the catalog, the AX-space convention lock,
 tiling on divisible and non-divisible screens, off-origin and negative-coordinate displays, gap
 arithmetic including degenerate values, sizing, the Make Larger/Smaller round trip, nudges, edge
-moves, display moves and wrapping, both cycling modes including the strip walk, its wrap and a run of
+moves, display moves and wrapping, the Stage Manager strip (reservation, side, per-display detection
+and Center), both cycling modes including the strip walk, its wrap and a run of
 real presses across displays, restore recovery, every `WindowActionMemory` rule, and a fuzz sweep over every
 command × gap × screen × cycle × step × degenerate window frame checking for non-finite output,
 negative dimensions, off-screen results, non-determinism and, at step 0, drift on repeat.

@@ -4,6 +4,18 @@ Releases of the gilitos92/tinycast fork. Each one names the
 [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast) version it is based on; upstream's own
 changes are in its [releases](https://github.com/abue-ammar/tinycast/releases).
 
+## [1.13.0] - 2026-12-05
+
+Based on upstream v0.12.11.
+
+### Added
+
+- Window Management can leave Stage Manager's strip of recent apps free. With **Respect Stage
+  Manager** on (the default), window commands, custom sizes, window layouts and rooms keep a 190-point
+  strip free on the side where Stage Manager shows it, while it shows. Center stays centered on the
+  whole screen unless the window would cover the strip. The width is adjustable in **Settings →
+  Window Management** and in `settings.json`.
+
 ## [1.12.1] - 2026-11-09
 
 Based on upstream v0.12.11.

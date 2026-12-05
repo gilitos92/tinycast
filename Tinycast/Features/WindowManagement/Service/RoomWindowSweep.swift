@@ -29,7 +29,7 @@ enum RoomWindowSweep {
         }
     }
 
-    static func snapshot() -> Snapshot {
+    static func snapshot(stageStripWidth: CGFloat) -> Snapshot {
         let geometry = AXGeometry(screens: NSScreen.screens)
         let ranks = frontRanks()
         var windows: [RoomLiveWindow] = []
@@ -59,7 +59,8 @@ enum RoomWindowSweep {
             }
         }
         return Snapshot(
-            screens: AXScreens.layoutScreens(geometry: geometry), windows: windows,
+            screens: AXScreens.layoutScreens(geometry: geometry, stageStripWidth: stageStripWidth),
+            windows: windows,
             elements: elements)
     }
 

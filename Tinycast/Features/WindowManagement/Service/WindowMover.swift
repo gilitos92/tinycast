@@ -125,12 +125,13 @@ final class WindowMover {
         let frame: CGRect
         let screens: [WindowPlacementEngine.Screen]
 
-        init?(of surface: Surface) {
+        init?(of surface: Surface, stageStripWidth: CGFloat) {
             let geometry = AXGeometry(screens: NSScreen.screens)
             guard let frame = surface.frame(in: geometry) else { return nil }
             self.geometry = geometry
             self.frame = frame
-            screens = AXScreens.converted(NSScreen.screens, geometry: geometry)
+            screens = AXScreens.converted(
+                NSScreen.screens, geometry: geometry, stageStripWidth: stageStripWidth)
         }
     }
 
@@ -184,8 +185,8 @@ final class WindowMover {
     /// Runs `command` against `target`'s focused window, returning whether anything changed.
     @discardableResult
     func perform(
-        _ command: WindowCommand.ID, target: WindowTarget?, gap: CGFloat, cycle: WindowCycle,
-        wrapsDisplays: Bool, keepsProportions: Bool
+        _ command: WindowCommand.ID, target: WindowTarget?, gap: CGFloat, stageStripWidth: CGFloat,
+        cycle: WindowCycle, wrapsDisplays: Bool, keepsProportions: Bool
     ) -> Bool {
         guard let catalogued = WindowCommandCatalog.command(id: command),
             let focused = focusedWindow(of: target)
@@ -200,7 +201,7 @@ final class WindowMover {
             return true
         }
         return place(
-            focused, command: command, gap: gap,
+            focused, command: command, gap: gap, stageStripWidth: stageStripWidth,
             reentersFullScreen: command == .nextDisplay || command == .previousDisplay,
             cycleLength: {
                 WindowPlacementEngine.cycleLength(for: command, screens: $0, cycle: cycle)
@@ -218,11 +219,14 @@ final class WindowMover {
 
     /// Applies `size` to `target`'s focused window; Restore undoes it like any command.
     @discardableResult
-    func perform(_ size: CustomWindowSize, target: WindowTarget?, gap: CGFloat) -> Bool {
+    func perform(
+        _ size: CustomWindowSize, target: WindowTarget?, gap: CGFloat, stageStripWidth: CGFloat
+    ) -> Bool {
         guard let focused = focusedWindow(of: target) else { return false }
         fullScreenTransitions.removeValue(forKey: focused.key)?.cancel()
         return place(
-            focused, command: nil, gap: gap, reentersFullScreen: false, cycleLength: { _ in 1 },
+            focused, command: nil, gap: gap, stageStripWidth: stageStripWidth,
+            reentersFullScreen: false, cycleLength: { _ in 1 },
             resolve: { current, screens, _ in
                 size.placement(for: current, screens: screens, gap: gap)
             })
@@ -255,11 +259,11 @@ final class WindowMover {
     /// The one decide → resolve → write → commit sequence every geometry press runs through.
     private func place(
         _ focused: FocusedWindow, command: WindowCommand.ID?, gap: CGFloat,
-        reentersFullScreen: Bool,
+        stageStripWidth: CGFloat, reentersFullScreen: Bool,
         cycleLength: ([WindowPlacementEngine.Screen]) -> Int, resolve: @escaping Resolver
     ) -> Bool {
         let surface = focused.surface
-        guard let snapshot = Snapshot(of: surface),
+        guard let snapshot = Snapshot(of: surface, stageStripWidth: stageStripWidth),
             let host = WindowPlacementEngine.screen(containing: snapshot.frame, in: snapshot.screens)
         else { return false }
 
@@ -289,7 +293,8 @@ final class WindowMover {
         // Resolved first, so a command with nowhere to go never takes the window out of fullscreen.
         guard resolve(snapshot.frame, snapshot.screens, decision) != nil else { return false }
         return leaveFullScreen(focused, reentering: reentersFullScreen) {
-            guard let settled = Snapshot(of: surface) else { return }
+            guard let settled = Snapshot(of: surface, stageStripWidth: stageStripWidth)
+            else { return }
             _ = self.apply(
                 focused, command: command, gap: gap, decision: decision, snapshot: settled,
                 now: now, endsFullScreen: reentersFullScreen, resolve: resolve)

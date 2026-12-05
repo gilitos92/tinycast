@@ -24,13 +24,15 @@ enum WindowLayoutRunner {
     }
 
     /// The one entry point. `gap` is the preferred gap; the layout decides whether to use it.
-    static func run(_ layout: WindowLayout, gap: CGFloat) async -> Outcome {
+    static func run(
+        _ layout: WindowLayout, gap: CGFloat, stageStripWidth: CGFloat
+    ) async -> Outcome {
         // An explicit user gesture, so prompting for the grant is appropriate here.
         guard Permissions.ensureAccessibility() else {
             return Outcome(isBlockedOnPermission: true)
         }
 
-        let snapshot = WindowInventory.snapshot()
+        let snapshot = WindowInventory.snapshot(stageStripWidth: stageStripWidth)
         let plan = WindowLayoutPlan.make(
             layout: layout, screens: snapshot.screens, windows: snapshot.windows,
             preferredGap: gap)
@@ -66,9 +68,12 @@ enum WindowLayoutRunner {
     }
 
     /// Every window a layout could name, with the focused one marked to end a run frontmost.
-    static func captureCurrentWindows() -> (entries: [WindowLayoutEntry], frontmostEntryID: UUID?) {
+    static func captureCurrentWindows(
+        stageStripWidth: CGFloat
+    ) -> (entries: [WindowLayoutEntry], frontmostEntryID: UUID?) {
         guard Permissions.ensureAccessibility() else { return ([], nil) }
-        let snapshot = WindowInventory.snapshot(positionableOnly: true)
+        let snapshot = WindowInventory.snapshot(
+            positionableOnly: true, stageStripWidth: stageStripWidth)
         let screens = snapshot.screens
         let focusedHandle = focusedWindowHandle(in: snapshot)
         var frontmostEntryID: UUID?
