@@ -100,6 +100,7 @@ struct WindowCommandTests {
         testNonDivisible()
         testOffOriginScreens()
         testGaps()
+        testStageStrip()
         testSizing()
         testLargerSmaller()
         testNudges()
@@ -414,6 +415,65 @@ struct WindowCommandTests {
             "tiles respect a reserved visible frame")
         expectRect(
             frame(.maximize, on: reserved)!, reserved.visibleFrame, "maximize never covers the menu bar")
+    }
+
+    // MARK: - Stage Manager strip
+
+    static func testStageStrip() {
+        let left = mainScreen.reservingStageStrip(width: 190, along: .left)
+        expectRect(
+            left.visibleFrame, CGRect(x: 190, y: 0, width: 1250, height: 900),
+            "a left strip moves the usable area right")
+        expectRect(left.displayVisibleFrame, mainScreen.visibleFrame, "the display area is kept")
+        let right = mainScreen.reservingStageStrip(width: 190, along: .right)
+        expectRect(
+            right.visibleFrame, CGRect(x: 0, y: 0, width: 1250, height: 900),
+            "a right strip narrows the usable area")
+        expect(
+            mainScreen.reservingStageStrip(width: 5000, along: .left).visibleFrame.width == 720,
+            "the strip never takes more than half the display")
+
+        expectRect(
+            frame(.maximize, on: left)!, CGRect(x: 190, y: 0, width: 1250, height: 900),
+            "maximize leaves the strip free")
+        expectRect(
+            frame(.leftHalf, on: left, gap: 10)!, CGRect(x: 200, y: 10, width: 610, height: 880),
+            "left half starts past the strip, gap included")
+        expectRect(
+            frame(.center, on: left, window: CGRect(x: 0, y: 0, width: 600, height: 400))!,
+            CGRect(x: 420, y: 250, width: 600, height: 400),
+            "center stays centred on the whole display when it clears the strip")
+        expectRect(
+            frame(.center, on: left, window: CGRect(x: 0, y: 0, width: 1200, height: 400))!,
+            CGRect(x: 190, y: 250, width: 1200, height: 400),
+            "a wide centred window is nudged clear of the strip")
+
+        expect(StageStripPolicy.edge(dockOrientation: nil, rightToLeft: false) == .left, "default edge")
+        expect(StageStripPolicy.edge(dockOrientation: "left", rightToLeft: false) == .right, "Dock left")
+        expect(StageStripPolicy.edge(dockOrientation: "right", rightToLeft: true) == .left, "Dock right")
+        expect(StageStripPolicy.edge(dockOrientation: "bottom", rightToLeft: true) == .right, "RTL")
+
+        let second = WindowPlacementEngine.Screen(
+            id: 2, frame: CGRect(x: 1440, y: 0, width: 1920, height: 1080),
+            visibleFrame: CGRect(x: 1440, y: 25, width: 1920, height: 1055))
+        let thumbnail = CGRect(x: 15, y: 300, width: 140, height: 150)
+        let icon = CGRect(x: -7, y: 400, width: 66, height: 82)
+        let slidAway = CGRect(x: 1218, y: 300, width: 160, height: 150)
+        let both = [mainScreen, second]
+        expect(
+            StageStripPolicy.screensShowingStrip(windows: [thumbnail, icon], on: both, edge: .left)
+                == [1], "a thumbnail and its icon put the strip on their display")
+        expect(
+            StageStripPolicy.screensShowingStrip(windows: [thumbnail], on: both, edge: .left)
+                .isEmpty, "a lone window is a drag, not a strip")
+        expect(
+            StageStripPolicy.screensShowingStrip(
+                windows: [slidAway, slidAway.offsetBy(dx: 0, dy: 200)], on: both, edge: .left)
+                == [2], "a strip slid aside for a covering window still counts on its display")
+        let reserved = StageStripPolicy.reserving(width: 190, along: .left, on: [2], in: both)
+        expect(
+            reserved[0] == mainScreen && reserved[1].visibleFrame.minX == 1630,
+            "only the display showing the strip is reserved")
     }
 
     // MARK: - Gaps

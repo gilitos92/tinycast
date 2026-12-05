@@ -626,6 +626,23 @@ final class AppSettings {
         }
     }
 
+    /// Placements leave Stage Manager's strip free while it shows; a no-op with Stage Manager off.
+    var windowRespectsStageManager: Bool {
+        didSet {
+            defaults.set(windowRespectsStageManager, forKey: Key.windowRespectsStageManager.rawValue)
+        }
+    }
+
+    /// Points kept free for the strip, within `StageStripPolicy.widthRange`.
+    var windowStageStripWidth: Int {
+        didSet { defaults.set(windowStageStripWidth, forKey: Key.windowStageStripWidth.rawValue) }
+    }
+
+    /// What window placement keeps free for the strip: 0 when the user turned it off.
+    var windowReservedStageStripWidth: CGFloat {
+        windowRespectsStageManager ? CGFloat(windowStageStripWidth) : 0
+    }
+
     /// Off means fully off, down to a still-registered shortcut opening nothing.
     var quicklinksEnabled: Bool {
         didSet { defaults.set(quicklinksEnabled, forKey: Key.quicklinksEnabled.rawValue) }
@@ -899,6 +916,13 @@ final class AppSettings {
         windowKeepsProportions =
             defaults.object(forKey: Key.windowKeepsProportions.rawValue) == nil
             || defaults.bool(forKey: Key.windowKeepsProportions.rawValue)
+        windowRespectsStageManager =
+            defaults.object(forKey: Key.windowRespectsStageManager.rawValue) == nil
+            || defaults.bool(forKey: Key.windowRespectsStageManager.rawValue)
+        windowStageStripWidth =
+            (defaults.object(forKey: Key.windowStageStripWidth.rawValue) as? Int)
+            .flatMap { StageStripPolicy.widthRange.contains($0) ? $0 : nil }
+            ?? StageStripPolicy.defaultWidth
         windowLayoutsShowInLauncher =
             defaults.object(forKey: Key.windowLayoutsShowInLauncher.rawValue) == nil
             || defaults.bool(forKey: Key.windowLayoutsShowInLauncher.rawValue)

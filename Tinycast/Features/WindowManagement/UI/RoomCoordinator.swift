@@ -115,7 +115,9 @@ final class RoomCoordinator {
             self.loading = nil
             guard !Task.isCancelled, self.isScreenOpen else { return }
             self.session.present(
-                RoomWindowSweep.snapshot(), parked: Set(self.ledger.entries.keys))
+                RoomWindowSweep.snapshot(
+                    stageStripWidth: self.settings.windowReservedStageStripWidth),
+                parked: Set(self.ledger.entries.keys))
             self.applyPreselection()
         }
     }
@@ -213,7 +215,8 @@ final class RoomCoordinator {
         isEntering = preview.isShowing
         if paletteCoordinator.isVisible { paletteCoordinator.hidePalette(restoreFocus: false) }
         let context = RoomRunner.Context(
-            gap: gap, displayUUID: targetDisplayUUID,
+            gap: gap, stageStripWidth: settings.windowReservedStageStripWidth,
+            displayUUID: targetDisplayUUID,
             claimed: store.claimedWindowIDs(excluding: room.id), minimums: minimums, ledger: ledger)
         inTurn { [weak self] in
             let outcome = await RoomRunner.enter(room, context: context)

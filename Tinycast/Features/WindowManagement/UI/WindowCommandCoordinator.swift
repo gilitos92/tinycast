@@ -30,7 +30,8 @@ final class WindowCommandCoordinator {
         }
         windowMover.perform(
             id, target: handOffTarget(), gap: CGFloat(settings.windowGap),
-            cycle: settings.windowCycle, wrapsDisplays: settings.windowWrapsDisplays,
+            stageStripWidth: settings.windowReservedStageStripWidth, cycle: settings.windowCycle,
+            wrapsDisplays: settings.windowWrapsDisplays,
             keepsProportions: settings.windowKeepsProportions)
     }
 
@@ -42,7 +43,9 @@ final class WindowCommandCoordinator {
 
     func runWindowSize(_ size: CustomWindowSize) {
         guard settings.windowManagementEnabled else { return }
-        windowMover.perform(size, target: handOffTarget(), gap: CGFloat(settings.windowGap))
+        windowMover.perform(
+            size, target: handOffTarget(), gap: CGFloat(settings.windowGap),
+            stageStripWidth: settings.windowReservedStageStripWidth)
     }
 
     /// The window to place, read before the palette hides and hands focus back to it.

@@ -26,6 +26,7 @@ enum RoomRunner {
 
     struct Context {
         let gap: CGFloat
+        let stageStripWidth: CGFloat
         /// Where the room lands; its first connected display when that one is gone.
         let displayUUID: String?
         let claimed: Set<UInt32>
@@ -51,14 +52,14 @@ enum RoomRunner {
         let unhidden = unhide(apps)
         await wait(for: unhideDeadline, every: unhidePoll) { unhidden.allSatisfy { !$0.isHidden } }
 
-        var snapshot = RoomWindowSweep.snapshot()
+        var snapshot = RoomWindowSweep.snapshot(stageStripWidth: context.stageStripWidth)
         guard var plan = makePlan(room, in: snapshot, context: context) else { return Outcome() }
         let late = launched.union(unhidden.compactMap(\.bundleIdentifier))
         if !late.isEmpty {
             await wait(for: launched.isEmpty ? unhideDeadline : launchDeadline, every: launchPoll) {
                 guard plan.missing.contains(where: { late.contains(room.windows[$0].bundleID) })
                 else { return true }
-                snapshot = RoomWindowSweep.snapshot()
+                snapshot = RoomWindowSweep.snapshot(stageStripWidth: context.stageStripWidth)
                 plan = makePlan(room, in: snapshot, context: context) ?? plan
                 return false
             }
@@ -71,7 +72,7 @@ enum RoomRunner {
         for _ in 0..<relayoutPasses {
             try? await Task.sleep(for: settleDelay)
             guard await learnMinimums(from: plan, in: snapshot, into: context.minimums) else { break }
-            snapshot = RoomWindowSweep.snapshot()
+            snapshot = RoomWindowSweep.snapshot(stageStripWidth: context.stageStripWidth)
             guard let replanned = makePlan(room, in: snapshot, context: context) else { break }
             plan = replanned
             place(plan.placements, in: snapshot)
@@ -103,7 +104,7 @@ enum RoomRunner {
     @discardableResult
     static func returnParkedWindows(ledger: RoomParkingLedger) -> Int {
         guard Permissions.isAccessibilityTrusted(), !ledger.isEmpty else { return 0 }
-        let snapshot = RoomWindowSweep.snapshot()
+        let snapshot = RoomWindowSweep.snapshot(stageStripWidth: 0)
         let screens = snapshot.screens.map(\.screen.frame)
         let returned = snapshot.windows.compactMap { window -> UInt32? in
             guard let element = snapshot.elements[window.handle] else { return nil }

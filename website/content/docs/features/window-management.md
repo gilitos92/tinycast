@@ -36,12 +36,14 @@ Move to Top Edge · Move to Bottom Edge · Move to Next Display · Move to Previ
 
 ## Settings
 
-| Setting                  | Options                                  | Default  |
-| ------------------------ | ---------------------------------------- | -------- |
-| Enable window management | On · Off                                 | **Off**  |
-| Show in launcher         | On · Off                                 | On       |
-| Cycling                  | None · Cycle ½, ⅓ and ⅔ · Cycle displays | **None** |
-| Gap between windows      | 0 to 64 points, in steps of 2            | **0**    |
+| Setting                   | Options                                  | Default  |
+| ------------------------- | ---------------------------------------- | -------- |
+| Enable window management  | On · Off                                 | **Off**  |
+| Show in launcher          | On · Off                                 | On       |
+| Cycling                   | None · Cycle ½, ⅓ and ⅔ · Cycle displays | **None** |
+| Gap between windows       | 0 to 64 points, in steps of 2            | **0**    |
+| Respect Stage Manager     | On · Off                                 | On       |
+| Stage Manager strip width | 100 to 400 points, in steps of 10        | **190**  |
 
 Each command's shortcut, alias and launcher checkbox are in the same pane. To turn off a single
 command, clear its shortcut and its checkbox. There's no separate switch for each command.
@@ -69,6 +71,24 @@ same at two thirds of the width.
 
 A window that's too large or partly off-screen is always moved back onto the display. The usable
 area already excludes the menu bar, the Dock and the notch.
+
+## Stage Manager
+
+With **Respect Stage Manager** on, every command, custom size, window layout and room leaves Stage
+Manager's strip of recent apps free, so windows never cover it. It only applies while the strip
+shows:
+
+- Stage Manager is on.
+- **Show recent apps in Stage Manager** is on in System Settings → Desktop & Dock. When recent apps
+  only appear as you move the pointer to the edge, windows use the whole screen.
+- The display has at least one app in the strip. A display with no strip keeps its whole width.
+
+The strip is on the left, or on the right when the Dock is on the left (or your Mac uses a
+right-to-left language). **Stage Manager strip width** sets how much room is kept free: 190 points
+by default, from 100 to 400.
+
+**Center** keeps a window centered on the whole screen and only moves it aside when it would
+otherwise cover the strip. **Maximize** and every other command fill the area next to the strip.
 
 ## Custom sizes
 

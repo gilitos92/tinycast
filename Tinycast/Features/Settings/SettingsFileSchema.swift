@@ -132,6 +132,11 @@ enum SettingsFileSchema {
         case .windowCycle: return bind(settings, \.windowCycle)
         case .windowWrapsDisplays: return bind(settings, \.windowWrapsDisplays)
         case .windowKeepsProportions: return bind(settings, \.windowKeepsProportions)
+        case .windowRespectsStageManager: return bind(settings, \.windowRespectsStageManager)
+        case .windowStageStripWidth:
+            return bind(settings, \.windowStageStripWidth) {
+                StageStripPolicy.widthRange.contains($0) ? $0 : nil
+            }
         case .windowLayoutsShowInLauncher: return bind(settings, \.windowLayoutsShowInLauncher)
         case .windowRoomsShowInLauncher: return bind(settings, \.windowRoomsShowInLauncher)
         case .windowShortcuts: return windowManagement.commandShortcutsBinding(for: key)

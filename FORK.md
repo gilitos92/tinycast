@@ -35,6 +35,10 @@ A personal fork of [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast)
   its run answers wait until the box is read to its end. A snippet list from a link shows each
   keyword and text. An extension that opens another extension's link asks too. Drop these once
   upstream asks and shows input the same way.
+- **Window Management respects Stage Manager.** While Stage Manager's strip of recent apps shows,
+  every command, custom size, layout and room leaves it free (`StageManagerAccess`,
+  `StageStripPolicy`), as Rectangle and Loop do. Upstream declined this, so `docs/not-planned.md`
+  no longer lists it.
 - **Releases come from the fork's own workflow,** signed with the fork's Developer ID and its own
   update key ([docs/signing.md](docs/signing.md)). The in-app updater reads this fork's GitHub
   releases, so an upstream release never replaces this build. Pulling upstream's changes means running
