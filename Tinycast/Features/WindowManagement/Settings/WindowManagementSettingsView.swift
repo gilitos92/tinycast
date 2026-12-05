@@ -97,6 +97,28 @@ struct WindowManagementSettingsView: View {
                 Text("Off keeps a window's size when it moves to another display.")
             }
 
+            Toggle(isOn: $settings.windowRespectsStageManager) {
+                SettingsRowTitle(.windowManagementOptions, "Respect Stage Manager")
+                Text("Windows leave room for the recent apps strip while it shows.")
+            }
+
+            LabeledContent {
+                HStack(spacing: Theme.Spacing.sm) {
+                    Text("\(settings.windowStageStripWidth) pt")
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                    Stepper(
+                        "Stage Manager strip width", value: $settings.windowStageStripWidth,
+                        in: StageStripPolicy.widthRange, step: 10
+                    )
+                    .labelsHidden()
+                }
+            } label: {
+                SettingsRowTitle(.windowManagementOptions, "Stage Manager strip width")
+                Text("The room kept free at the edge of the screen.")
+            }
+            .disabled(!settings.windowRespectsStageManager)
+
             LabeledContent {
                 HStack(spacing: Theme.Spacing.sm) {
                     Picker("Shortcut preset", selection: $chosenPreset) {

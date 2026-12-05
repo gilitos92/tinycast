@@ -8,7 +8,37 @@ enum WindowPlacementEngine {
         /// `CGDirectDisplayID` in the app; any stable value in tests.
         let id: Int
         let frame: CGRect
+        /// What placements fill: no menu bar, no Dock, and no reserved Stage Manager strip.
         let visibleFrame: CGRect
+        /// `visibleFrame` with the strip given back, so Center stays centred on the display.
+        let displayVisibleFrame: CGRect
+
+        init(id: Int, frame: CGRect, visibleFrame: CGRect) {
+            self.init(
+                id: id, frame: frame, visibleFrame: visibleFrame, displayVisibleFrame: visibleFrame)
+        }
+
+        private init(id: Int, frame: CGRect, visibleFrame: CGRect, displayVisibleFrame: CGRect) {
+            self.id = id
+            self.frame = frame
+            self.visibleFrame = visibleFrame
+            self.displayVisibleFrame = displayVisibleFrame
+        }
+
+        /// Keeps `width` points along `edge` free, capped at half the display so windows still fit.
+        func reservingStageStrip(width: CGFloat, along edge: StageStripEdge) -> Screen {
+            let inset = min(max(width, 0), displayVisibleFrame.width / 2)
+            var usable = displayVisibleFrame
+            usable.size.width -= inset
+            if edge == .left { usable.origin.x += inset }
+            return Screen(
+                id: id, frame: frame, visibleFrame: usable, displayVisibleFrame: displayVisibleFrame)
+        }
+    }
+
+    /// The side of a display Stage Manager shows its recent-apps strip on.
+    enum StageStripEdge: Equatable, Sendable {
+        case left, right
     }
 
     /// Where a window that refused to shrink sits in its slot; a left half stays left-aligned.
@@ -177,12 +207,14 @@ enum WindowPlacementEngine {
                 frame: rounded(clamped(frame, into: canvas)), screenID: host.id,
                 anchor: .topLeading, resizes: true)
 
+        // Centred on the whole display, then nudged clear of a reserved Stage Manager strip.
         case .center:
             let size = CGSize(
                 width: min(current.width, canvas.width), height: min(current.height, canvas.height))
+            let display = self.canvas(host.displayVisibleFrame, gap: gap)
             return Placement(
-                frame: rounded(Anchor.centered.place(size, in: canvas)), screenID: host.id,
-                anchor: .centered, resizes: true)
+                frame: rounded(clamped(Anchor.centered.place(size, in: display), into: canvas)),
+                screenID: host.id, anchor: .centered, resizes: true)
 
         case .makeLarger, .makeSmaller:
             return Placement(

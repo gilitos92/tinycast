@@ -23,7 +23,7 @@ enum WindowInventory {
     }
 
     /// `positionableOnly` is the capture path: a window we could never move is not an entry.
-    static func snapshot(positionableOnly: Bool = false) -> Snapshot {
+    static func snapshot(positionableOnly: Bool = false, stageStripWidth: CGFloat) -> Snapshot {
         let geometry = AXGeometry(screens: NSScreen.screens)
         var windows: [WindowLayoutWindow] = []
         var elements: [Int: Element] = [:]
@@ -46,7 +46,8 @@ enum WindowInventory {
             }
         }
         return Snapshot(
-            screens: AXScreens.layoutScreens(geometry: geometry), windows: windows,
+            screens: AXScreens.layoutScreens(geometry: geometry, stageStripWidth: stageStripWidth),
+            windows: windows,
             elements: elements)
     }
 

@@ -465,6 +465,12 @@ enum SettingsSearchCatalog {
             .windowManagementOptions, "Keep aspect ratio",
             keywords: ["next display", "previous display", "monitor", "scale", "resize"]),
         .init(
+            .windowManagementOptions, "Respect Stage Manager",
+            keywords: ["stage manager", "recent apps", "strip", "sidebar", "maximize", "margin"]),
+        .init(
+            .windowManagementOptions, "Stage Manager strip width",
+            keywords: ["stage manager", "recent apps", "strip", "points", "size"]),
+        .init(
             .windowManagementOptions, "Shortcut preset",
             keywords: ["rectangle", "magnet", "spectacle", "defaults", "import", "shortcuts"]),
         .init(

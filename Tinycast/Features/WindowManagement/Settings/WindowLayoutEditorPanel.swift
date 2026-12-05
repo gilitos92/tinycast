@@ -65,7 +65,7 @@ struct WindowLayoutEditorPanel: View {
     }
 
     private static func connectedScreens() -> [WindowLayoutScreen] {
-        AXScreens.layoutScreens(geometry: AXGeometry(screens: NSScreen.screens))
+        AXScreens.layoutScreens(geometry: AXGeometry(screens: NSScreen.screens), stageStripWidth: 0)
     }
 
     private var title: String {
