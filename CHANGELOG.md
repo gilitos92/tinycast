@@ -4,7 +4,9 @@ Releases of the gilitos92/tinycast fork. Each one names the
 [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast) version it is based on; upstream's own
 changes are in its [releases](https://github.com/abue-ammar/tinycast/releases).
 
-## [Unreleased]
+## [1.13.0] - 2026-12-05
+
+Based on upstream v0.12.11.
 
 ### Added
 
