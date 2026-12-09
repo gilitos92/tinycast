@@ -99,7 +99,7 @@ struct WindowManagementSettingsView: View {
 
             Toggle(isOn: $settings.windowRespectsStageManager) {
                 SettingsRowTitle(.windowManagementOptions, "Respect Stage Manager")
-                Text("Windows leave room for the recent apps strip while it shows.")
+                Text("Windows leave room for the recent apps strip while Stage Manager is on.")
             }
 
             LabeledContent {

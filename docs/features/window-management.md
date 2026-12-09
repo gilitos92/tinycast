@@ -45,8 +45,8 @@ entries and a still-registered shortcut moves nothing.
 | `Service/WindowMover.swift`          | AppKit + ApplicationServices | `@MainActor`. Command policy: cycle, restore, fullscreen            |
 | `Service/SpaceSwitcher.swift`        | CoreGraphics                 | `@MainActor`. Every `CGEvent` call and the payload splice           |
 | `Service/WindowTarget.swift`         | AppKit                       | `@MainActor`. Which window a command acts on                        |
-| `Model/StageStripPolicy.swift`       | Foundation + CoreGraphics    | **Pure.** Which side and which displays show Stage Manager's strip  |
-| `Service/StageManagerAccess.swift`   | AppKit                       | `@MainActor`. Stage Manager's preferences and windows, read live    |
+| `Model/StageStripPolicy.swift`       | Foundation + CoreGraphics    | **Pure.** Which side Stage Manager's strip takes, and its width     |
+| `Service/StageManagerAccess.swift`   | AppKit                       | `@MainActor`. Stage Manager's preferences, read live                |
 | `Model/CustomWindowSize.swift`       | Foundation + CoreGraphics    | **Pure.** A custom size, its units and the frame it resolves to     |
 | `Model/CustomWindowSizeStore.swift`  | Foundation                   | The custom-size library, as JSON in `UserDefaults`                  |
 | `UI/WindowCommandCoordinator.swift`  | AppKit                       | The one funnel from a palette row or a global hotkey                |
@@ -139,16 +139,15 @@ apps free, the way Rectangle's `stageSize` and Loop's "Respect Stage Manager" do
 while Stage Manager is off, so it is safe to leave on.
 
 - **One choke point.** `AXScreens.converted` passes every display through
-  `StageManagerAccess.reservingStrip`, which takes the strip off `Screen.visibleFrame` on each display
-  that shows it. Commands, custom sizes, layouts (run and capture) and Rooms all read their screens
+  `StageManagerAccess.reservingStrip`, which takes the strip off `Screen.visibleFrame` on every
+  display. Commands, custom sizes, layouts (run and capture) and Rooms all read their screens
   there, so each one leaves the strip free without knowing about it. The layout editor's preview
   passes a width of 0: a stored layout is the same whether or not the strip is up.
-- **When the strip counts.** Stage Manager is on (`com.apple.WindowManager` `GloballyEnabled`), it is
-  not set to hide recent apps (`AutoHide`), and the display holds at least two of the WindowManager
-  process's own windows. One app in the strip is a thumbnail plus its icon; a lone window is a window
-  being dragged, so it does not count. When a window covers the strip, Stage Manager slides it off
-  the edge but keeps its windows listed, so a second Maximize still leaves room. The window list is
-  `CGWindowListCopyWindowInfo` without titles, so it needs no Screen Recording grant.
+- **When the strip counts.** Always while Stage Manager is on (`com.apple.WindowManager`
+  `GloballyEnabled`), on every display, whether or not the strip shows right now. The strip comes and
+  goes: it is empty with one app open, it slides away under a covering window, and with recent apps
+  set to hide (`AutoHide`) it only appears at the pointer. Reserving it all the time keeps every
+  placement the same and never lets the strip land on top of a window.
 - **Which side.** The strip sits on the side the Dock leaves free: the right when the Dock is on the
   left, otherwise the left, or the right for a right-to-left system language (the system's, not
   Tinycast's own language setting).
@@ -455,7 +454,7 @@ and every shortcut stays editable afterwards.
 `Tests/window-command-test.swift` (582 assertions) covers the catalog, the AX-space convention lock,
 tiling on divisible and non-divisible screens, off-origin and negative-coordinate displays, gap
 arithmetic including degenerate values, sizing, the Make Larger/Smaller round trip, nudges, edge
-moves, display moves and wrapping, the Stage Manager strip (reservation, side, per-display detection
+moves, display moves and wrapping, the Stage Manager strip (reservation on every display, side
 and Center), both cycling modes including the strip walk, its wrap and a run of
 real presses across displays, restore recovery, every `WindowActionMemory` rule, and a fuzz sweep over every
 command × gap × screen × cycle × step × degenerate window frame checking for non-finite output,

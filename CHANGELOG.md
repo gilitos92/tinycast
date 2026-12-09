@@ -4,6 +4,14 @@ Releases of the gilitos92/tinycast fork. Each one names the
 [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast) version it is based on; upstream's own
 changes are in its [releases](https://github.com/abue-ammar/tinycast/releases).
 
+## [Unreleased]
+
+### Changed
+
+- **Respect Stage Manager** now keeps the strip of recent apps free whenever Stage Manager is on, on
+  every display. Before, it did so only while the strip showed, so a window placed with one app open,
+  with the strip slid away or with recent apps set to hide could end up under the strip later.
+
 ## [1.13.0] - 2026-12-05
 
 Based on upstream v0.12.11.
