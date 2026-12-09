@@ -139342,54 +139342,54 @@
         }
       }
     },
-    "Windows leave room for the recent apps strip while it shows." : {
+    "Windows leave room for the recent apps strip while Stage Manager is on." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fenster lassen Platz für die Leiste der letzten Apps, solange sie sichtbar ist."
+            "value" : "Fenster lassen Platz für die Leiste der letzten Apps, solange Stage Manager aktiv ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las ventanas dejan espacio para la franja de apps recientes mientras se muestra."
+            "value" : "Las ventanas dejan espacio para la franja de apps recientes mientras Stage Manager está activado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les fenêtres laissent de la place à la bande des apps récentes lorsqu’elle est affichée."
+            "value" : "Les fenêtres laissent de la place à la bande des apps récentes tant que Stage Manager est activé."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近使ったアプリのストリップが表示されている間は、その分の場所を空けます。"
+            "value" : "ステージマネージャがオンの間は、最近使ったアプリのストリップの分の場所を空けます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "최근 앱 스트립이 표시되는 동안 윈도우가 그 공간을 비워 둡니다."
+            "value" : "스테이지 매니저가 켜져 있는 동안 윈도우가 최근 앱 스트립 공간을 비워 둡니다."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As janelas deixam espaço para a faixa de apps recentes enquanto ela aparece."
+            "value" : "As janelas deixam espaço para a faixa de apps recentes enquanto o Stage Manager está ativado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Окна оставляют место для полосы недавних приложений, пока она видна."
+            "value" : "Окна оставляют место для полосы недавних приложений, пока включен Stage Manager."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最近使用的 App 条显示时，窗口会为其留出空间。"
+            "value" : "台前调度开启时，窗口会为最近使用的 App 条留出空间。"
           }
         }
       }

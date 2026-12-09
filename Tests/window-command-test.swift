@@ -456,24 +456,11 @@ struct WindowCommandTests {
         let second = WindowPlacementEngine.Screen(
             id: 2, frame: CGRect(x: 1440, y: 0, width: 1920, height: 1080),
             visibleFrame: CGRect(x: 1440, y: 25, width: 1920, height: 1055))
-        let thumbnail = CGRect(x: 15, y: 300, width: 140, height: 150)
-        let icon = CGRect(x: -7, y: 400, width: 66, height: 82)
-        let slidAway = CGRect(x: 1218, y: 300, width: 160, height: 150)
-        let both = [mainScreen, second]
+        let reserved = StageStripPolicy.reserving(
+            width: 190, along: .left, in: [mainScreen, second])
         expect(
-            StageStripPolicy.screensShowingStrip(windows: [thumbnail, icon], on: both, edge: .left)
-                == [1], "a thumbnail and its icon put the strip on their display")
-        expect(
-            StageStripPolicy.screensShowingStrip(windows: [thumbnail], on: both, edge: .left)
-                .isEmpty, "a lone window is a drag, not a strip")
-        expect(
-            StageStripPolicy.screensShowingStrip(
-                windows: [slidAway, slidAway.offsetBy(dx: 0, dy: 200)], on: both, edge: .left)
-                == [2], "a strip slid aside for a covering window still counts on its display")
-        let reserved = StageStripPolicy.reserving(width: 190, along: .left, on: [2], in: both)
-        expect(
-            reserved[0] == mainScreen && reserved[1].visibleFrame.minX == 1630,
-            "only the display showing the strip is reserved")
+            reserved[0].visibleFrame.minX == 190 && reserved[1].visibleFrame.minX == 1630,
+            "every display keeps its strip free, shown or not")
     }
 
     // MARK: - Gaps

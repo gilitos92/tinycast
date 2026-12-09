@@ -626,7 +626,7 @@ final class AppSettings {
         }
     }
 
-    /// Placements leave Stage Manager's strip free while it shows; a no-op with Stage Manager off.
+    /// Placements leave Stage Manager's strip free while it is on, shown or not; a no-op when off.
     var windowRespectsStageManager: Bool {
         didSet {
             defaults.set(windowRespectsStageManager, forKey: Key.windowRespectsStageManager.rawValue)
