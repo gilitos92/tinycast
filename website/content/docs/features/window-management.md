@@ -75,13 +75,10 @@ area already excludes the menu bar, the Dock and the notch.
 ## Stage Manager
 
 With **Respect Stage Manager** on, every command, custom size, window layout and room leaves Stage
-Manager's strip of recent apps free, so windows never cover it. It only applies while the strip
-shows:
-
-- Stage Manager is on.
-- **Show recent apps in Stage Manager** is on in System Settings → Desktop & Dock. When recent apps
-  only appear as you move the pointer to the edge, windows use the whole screen.
-- The display has at least one app in the strip. A display with no strip keeps its whole width.
+Manager's strip of recent apps free, so windows never cover it. It applies on every display
+whenever Stage Manager is on, even while the strip is empty, slid away for a window, or set to
+appear only when you move the pointer to the edge. With Stage Manager off, windows use the whole
+screen.
 
 The strip is on the left, or on the right when the Dock is on the left (or your Mac uses a
 right-to-left language). **Stage Manager strip width** sets how much room is kept free: 190 points
